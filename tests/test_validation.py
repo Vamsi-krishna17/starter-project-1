@@ -61,3 +61,10 @@ def test_previous_order_phrases_are_detected_for_the_resolver():
     from app.services.validation_service import mentions_previous_order
     assert mentions_previous_order("Please send the same as last time.")
     assert not mentions_previous_order("We need 10 laptops.")
+
+
+def test_a_too_soon_deadline_is_still_returned_while_an_invalid_one_is_not():
+    too_soon = svc.validate(order(deadline="2026-11-19"), date(2026, 11, 17))
+    assert not too_soon.passed and too_soon.deadline == date(2026, 11, 19)      # as in answer_key-1 (email_07)
+    invalid = svc.validate(order(deadline="soon-ish"), date(2026, 11, 17))
+    assert not invalid.passed and invalid.deadline is None

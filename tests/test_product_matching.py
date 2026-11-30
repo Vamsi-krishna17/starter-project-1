@@ -210,3 +210,21 @@ def test_similar_but_different_helper_boundaries():
     assert not similar_but_different("Nimbus Tab", names)          # no model given: ambiguity, not a mismatch
     assert not similar_but_different("black 128 GB 5G phone", names)
     assert not similar_but_different("wireless earbuds", names)
+
+
+# ---- the fake catalogues used by the tests must keep implementing the production repository interface ----
+def test_fake_repositories_implement_the_production_product_repository_interface():
+    import inspect
+
+    from app.repositories.product_repository import ProductRepository
+    from tests.test_product_resolution import Repo as ResolutionRepo
+
+    needed = ["find_by_normalized_name", "find_by_code", "list_products"]   # everything the resolver and stock service call
+    for fake in (Repo, ResolutionRepo):
+        for method in needed:
+            assert callable(getattr(fake, method, None)), f"{fake.__module__}.Repo is missing {method}()"
+            real = [p for p in inspect.signature(getattr(ProductRepository, method)).parameters if p != "self"]
+            fake_params = [p for p in inspect.signature(getattr(fake, method)).parameters if p != "self"]
+            assert len(fake_params) == len(real), f"{method}() takes {len(real)} argument(s) in production"
+    names = ResolutionRepo().list_products()
+    assert names and all(isinstance(c, str) and isinstance(n, str) for c, n in names)   # same (code, name) shape as production

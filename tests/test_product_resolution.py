@@ -26,6 +26,9 @@ class Repo:
     def find_by_code(self, code):
         return PRODUCTS.get(code)
 
+    def list_products(self):
+        return [(p.product_code, p.name) for p in PRODUCTS.values()]
+
 
 class Retrieval:
     def __init__(self, chunks):

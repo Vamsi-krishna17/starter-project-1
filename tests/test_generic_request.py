@@ -21,3 +21,13 @@ def test_reply_prompt_asks_for_brand_model_and_forbids_listing_products():
     assert "preferred brand/model" in REPLY_SYSTEM_PROMPT
     assert "Do not list, suggest or invent" in REPLY_SYSTEM_PROMPT
     assert "catalogue_options" not in REPLY_SYSTEM_PROMPT
+
+
+def test_reply_prompt_says_documents_do_not_prove_stock_and_forbids_suggesting_other_products():
+    assert "Documents do NOT say what is in stock" in REPLY_SYSTEM_PROMPT
+    assert "Never suggest, list or offer products or models the customer did not ask for" in REPLY_SYSTEM_PROMPT
+
+
+def test_matcher_prompt_treats_model_numbers_as_identity():
+    from app.prompts import MATCH_SYSTEM_PROMPT
+    assert "\"Tab 12\" is not \"Tab 10\"" in MATCH_SYSTEM_PROMPT

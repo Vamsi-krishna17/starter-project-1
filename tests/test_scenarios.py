@@ -43,7 +43,8 @@ def test_missing_date_header_falls_back_and_still_works(fixed_today):
 
 def test_missing_date_header_deadline_too_soon_is_need_info(fixed_today):
     resp = run(order(deadline="2026-11-19", items=laptops(2)), NO_DATE)
-    assert resp.status == "Need info" and resp.deadline is None
+    # still Need info (lead time not met), but the extracted date is returned, as in answer_key-1 (email_07)
+    assert resp.status == "Need info" and resp.deadline == "2026-11-19"
 
 
 def test_invalid_date_header_does_not_crash(fixed_today):
